@@ -1,0 +1,606 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F6F2F3"
+    tools:context=".HomeFragment">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:background="#F6F2F3">
+
+        <!-- Заголовок главного экрана -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingTop="24dp"
+            android:paddingBottom="12dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Мои показатели"
+                android:textSize="30sp"
+                android:textStyle="bold"
+                android:textColor="#8D1F3D" />
+
+            <TextView
+                android:id="@+id/tvDate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/home_date_placeholder"
+                android:textSize="20sp"
+                android:textColor="#8A7E83" />
+
+        </LinearLayout>
+
+        <!-- Прокручиваемая область с карточками -->
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:fillViewport="true"
+            android:clipToPadding="false">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="5dp"
+                android:paddingBottom="16dp">
+
+                <androidx.gridlayout.widget.GridLayout
+                    android:id="@+id/cardGrid"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:columnCount="2"
+                    app:rowCount="4"
+                    app:alignmentMode="alignMargins"
+                    app:useDefaultMargins="false">
+
+                    <!-- Карточка: пульс -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardPulse"
+                        android:layout_width="0dp"
+                        android:layout_height="165dp"
+                        android:layout_margin="5dp"
+                        app:cardCornerRadius="24dp"
+                        app:cardElevation="3dp"
+                        app:cardBackgroundColor="@android:color/white"
+                        app:strokeColor="#EEE3E7"
+                        app:strokeWidth="1dp"
+                        app:layout_column="0"
+                        app:layout_row="0"
+                        app:layout_columnWeight="1"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackground">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:orientation="vertical"
+                            android:padding="16dp">
+
+                            <ImageView
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:contentDescription="Пульс"
+                                app:srcCompat="@drawable/pulse_image" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="12dp"
+                                android:text="Пульс"
+                                android:textSize="16sp"
+                                android:textColor="#8A7E83" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:id="@+id/tvPulseValue"
+                                android:text="@string/pulse_value"
+                                android:textSize="32sp"
+                                android:textStyle="bold"
+                                android:textColor="#24191D" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="уд/мин"
+                                android:textSize="14sp"
+                                android:textColor="#8A7E83" />
+
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <!-- Карточка: давление -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardPressure"
+                        android:layout_width="0dp"
+                        android:layout_height="165dp"
+                        android:layout_margin="5dp"
+                        app:cardCornerRadius="24dp"
+                        app:cardElevation="3dp"
+                        app:cardBackgroundColor="@android:color/white"
+                        app:strokeColor="#EEE3E7"
+                        app:strokeWidth="1dp"
+                        app:layout_column="1"
+                        app:layout_row="0"
+                        app:layout_columnWeight="1"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackground">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:orientation="vertical"
+                            android:padding="16dp">
+
+                            <ImageView
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:contentDescription="Артериальное давление"
+                                app:srcCompat="@drawable/pressure_image" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="12dp"
+                                android:text="Давление"
+                                android:textSize="16sp"
+                                android:textColor="#8A7E83" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:id="@+id/tvPressureValue"
+                                android:text="@string/pressure_value"
+                                android:textSize="27sp"
+                                android:textStyle="bold"
+                                android:textColor="#24191D" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="мм рт. ст."
+                                android:textSize="14sp"
+                                android:textColor="#8A7E83" />
+
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <!-- Карточка: глюкоза -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardGlucose"
+                        android:layout_width="0dp"
+                        android:layout_height="165dp"
+                        android:layout_margin="5dp"
+                        app:cardCornerRadius="24dp"
+                        app:cardElevation="3dp"
+                        app:cardBackgroundColor="@android:color/white"
+                        app:strokeColor="#EEE3E7"
+                        app:strokeWidth="1dp"
+                        app:layout_column="0"
+                        app:layout_row="1"
+                        app:layout_columnWeight="1"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackground">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:orientation="vertical"
+                            android:padding="16dp">
+
+                            <ImageView
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:contentDescription="Глюкоза"
+                                app:srcCompat="@drawable/glucose_image" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="12dp"
+                                android:text="Глюкоза"
+                                android:textSize="16sp"
+                                android:textColor="#8A7E83" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:id="@+id/tvGlucoseValue"
+                                android:text="@string/glucose_value"
+                                android:textSize="32sp"
+                                android:textStyle="bold"
+                                android:textColor="#24191D" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="ммоль/л"
+                                android:textSize="14sp"
+                                android:textColor="#8A7E83" />
+
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <!-- Карточка: насыщение крови кислородом -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardSpo2"
+                        android:layout_width="0dp"
+                        android:layout_height="165dp"
+                        android:layout_margin="5dp"
+                        app:cardCornerRadius="24dp"
+                        app:cardElevation="3dp"
+                        app:cardBackgroundColor="@android:color/white"
+                        app:strokeColor="#EEE3E7"
+                        app:strokeWidth="1dp"
+                        app:layout_column="1"
+                        app:layout_row="1"
+                        app:layout_columnWeight="1"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackground">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:orientation="vertical"
+                            android:padding="16dp">
+
+                            <ImageView
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:contentDescription="Насыщение крови кислородом"
+                                app:srcCompat="@drawable/oxygen_pressure" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="12dp"
+                                android:text="SpO2"
+                                android:textSize="16sp"
+                                android:textColor="#8A7E83" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:id="@+id/tvSpo2Value"
+                                android:text="@string/spo2_value"
+                                android:textSize="32sp"
+                                android:textStyle="bold"
+                                android:textColor="#24191D" />
+
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <!-- Широкая карточка: рекомендации -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardRecommendations"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_margin="5dp"
+                        app:cardCornerRadius="24dp"
+                        app:cardElevation="3dp"
+                        app:cardBackgroundColor="@android:color/white"
+                        app:strokeColor="#EEE3E7"
+                        app:strokeWidth="1dp"
+                        app:layout_column="0"
+                        app:layout_row="2"
+                        app:layout_columnSpan="2"
+                        app:layout_gravity="fill"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackground">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="top"
+                            android:padding="14dp">
+
+                            <ImageView
+                                android:id="@+id/imageView2"
+                                android:layout_width="32dp"
+                                android:layout_height="32dp"
+                                android:layout_marginEnd="10dp"
+                                android:scaleType="fitCenter"
+                                android:contentDescription="Иконка рекомендации"
+                                app:srcCompat="@drawable/recommendation_image" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:id="@+id/textView"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/recommendations_title"
+                                    android:textSize="16sp"
+                                    android:textStyle="bold"
+                                    android:textColor="#8D1F3D" />
+
+                                <TextView
+                                    android:id="@+id/textView2"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="5dp"
+                                    android:text="@string/recommendations_empty_summary"
+                                    android:textSize="14sp"
+                                    android:textColor="#8A7E83"
+                                    android:lineSpacingExtra="2dp" />
+
+                            </LinearLayout>
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <!-- Широкая карточка: Bluetooth-устройства -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardBluetooth"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_margin="5dp"
+                        app:cardCornerRadius="24dp"
+                        app:cardElevation="3dp"
+                        app:cardBackgroundColor="@android:color/white"
+                        app:strokeColor="#EEE3E7"
+                        app:strokeWidth="1dp"
+                        app:layout_column="0"
+                        app:layout_row="3"
+                        app:layout_columnSpan="2"
+                        app:layout_gravity="fill"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackground">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minHeight="88dp"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:padding="14dp">
+
+                            <ImageView
+                                android:id="@+id/bluetoothIcon"
+                                android:layout_width="32dp"
+                                android:layout_height="32dp"
+                                android:contentDescription="Bluetooth"
+                                android:scaleType="fitCenter"
+                                app:srcCompat="@drawable/bluetooth_image" />
+
+                            <!-- Название и статус устройства -->
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginStart="12dp"
+                                android:layout_marginEnd="8dp"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:id="@+id/tvBluetoothTitle"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="Медицинские устройства"
+                                    android:textSize="13sp"
+                                    android:textStyle="bold"
+                                    android:textColor="#24191D" />
+
+                                <TextView
+                                    android:id="@+id/tvBluetoothStatus"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="5dp"
+                                    android:text="Устройства не найдены"
+                                    android:textSize="12sp"
+                                    android:textColor="#8A7E83" />
+
+                            </LinearLayout>
+
+                            <Button
+                                android:id="@+id/btnFindBluetooth"
+                                android:layout_width="wrap_content"
+                                android:layout_height="48dp"
+                                android:minWidth="84dp"
+                                android:text="Найти"
+                                android:textAllCaps="false"
+                                android:textSize="15sp"
+                                android:textStyle="bold"
+                                android:textColor="@color/white"
+                                android:backgroundTint="#3686C9"
+                                android:paddingStart="14dp"
+                                android:paddingEnd="14dp" />
+
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                </androidx.gridlayout.widget.GridLayout>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="5dp"
+                    app:cardBackgroundColor="@color/white"
+                    app:cardCornerRadius="22dp"
+                    app:cardElevation="3dp"
+                    app:strokeColor="#EEE3E7"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="16dp">
+
+                        <ImageView
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:contentDescription="@string/recommendation_water_icon"
+                            android:src="@drawable/ic_recommendation_water"
+                            app:tint="#3686C9" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/recommendation_water_title"
+                                android:textColor="#24191D"
+                                android:textSize="16sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tvWaterProgressHome"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:textColor="#3686C9"
+                                android:textSize="13sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnWaterMinusHome"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:minWidth="0dp"
+                            android:padding="0dp"
+                            android:text="-"
+                            android:textColor="#3686C9"
+                            app:cornerRadius="14dp"
+                            app:strokeColor="#B9D7EE" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnWaterPlusHome"
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:layout_marginStart="6dp"
+                            android:minWidth="0dp"
+                            android:padding="0dp"
+                            android:text="+"
+                            android:textColor="@color/white"
+                            app:backgroundTint="#3686C9"
+                            app:cornerRadius="14dp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardSteps"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="5dp"
+                    app:cardBackgroundColor="@color/white"
+                    app:cardCornerRadius="22dp"
+                    app:cardElevation="3dp"
+                    app:strokeColor="#EEE3E7"
+                    app:strokeWidth="1dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="16dp">
+
+                        <ImageView
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:contentDescription="@string/steps_title"
+                            android:src="@drawable/ic_recommendation_walk"
+                            app:tint="#199D78" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/steps_title"
+                                android:textColor="#24191D"
+                                android:textSize="16sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tvStepsCount"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="@string/steps_count_initial"
+                                android:textColor="#199D78"
+                                android:textSize="22sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tvStepsStatus"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="@string/steps_sensor_waiting"
+                                android:textColor="#8A7E83"
+                                android:textSize="12sp" />
+
+                            <ProgressBar
+                                android:id="@+id/progressSteps"
+                                style="?android:attr/progressBarStyleHorizontal"
+                                android:layout_width="match_parent"
+                                android:layout_height="6dp"
+                                android:layout_marginTop="8dp"
+                                android:max="10000"
+                                android:progressTint="#199D78"
+                                android:progressBackgroundTint="#E5F5F0" />
+                        </LinearLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnEnableStepCounter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="44dp"
+                            android:layout_marginStart="8dp"
+                            android:minWidth="0dp"
+                            android:text="@string/steps_enable"
+                            android:textAllCaps="false"
+                            android:textColor="@color/white"
+                            android:textSize="12sp"
+                            app:backgroundTint="#199D78"
+                            app:cornerRadius="14dp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+        </ScrollView>
+
+    </LinearLayout>
+
+</FrameLayout>

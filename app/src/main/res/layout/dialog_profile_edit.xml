@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/profile_edit_title"
+            android:textColor="@color/primary"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            style="@style/ProfileSectionTitle"
+            android:layout_marginTop="18dp"
+            android:text="@string/profile_edit_personal_section" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilEditProfileName"
+            style="@style/RegisterInputLayout"
+            android:layout_marginTop="16dp"
+            android:hint="@string/register_full_name">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etEditProfileName"
+                style="@style/RegisterInputEditText"
+                android:hint="@string/register_full_name"
+                android:inputType="textPersonName|textCapWords" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilEditProfileEmail"
+            style="@style/RegisterInputLayout"
+            android:layout_marginTop="12dp">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etEditProfileEmail"
+                style="@style/RegisterInputEditText"
+                android:hint="@string/hint_email"
+                android:inputType="textEmailAddress" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilEditProfilePhone"
+            style="@style/RegisterInputLayout"
+            android:layout_marginTop="12dp">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etEditProfilePhone"
+                style="@style/RegisterInputEditText"
+                android:hint="@string/register_phone_optional"
+                android:inputType="phone" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilEditProfileBirthYear"
+            style="@style/RegisterInputLayout"
+            android:layout_marginTop="12dp">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etEditProfileBirthYear"
+                style="@style/RegisterInputEditText"
+                android:hint="@string/register_birth_year"
+                android:inputType="number"
+                android:maxLength="4" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilEditProfileGender"
+            style="@style/RegisterInputLayout"
+            android:layout_marginTop="12dp"
+            app:endIconMode="dropdown_menu"
+            app:endIconTint="@color/primary">
+
+            <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                android:id="@+id/actEditProfileGender"
+                style="@style/RegisterInputEditText"
+                android:hint="@string/register_gender"
+                android:inputType="none" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilEditProfileBloodType"
+            style="@style/RegisterInputLayout"
+            android:layout_marginTop="12dp"
+            app:endIconMode="dropdown_menu"
+            app:endIconTint="@color/primary">
+
+            <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                android:id="@+id/actEditProfileBloodType"
+                style="@style/RegisterInputEditText"
+                android:hint="@string/register_blood_type"
+                android:inputType="none" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            style="@style/RegisterInputLayout"
+            android:layout_marginTop="12dp"
+            android:hint="@string/profile_patient_id_input"
+            app:hintEnabled="true">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etEditProfilePatientId"
+                style="@style/RegisterInputEditText"
+                android:inputType="text" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <TextView
+            style="@style/ProfileSectionTitle"
+            android:layout_marginTop="20dp"
+            android:text="@string/profile_emergency_section" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/RegisterInputLayout"
+            android:layout_marginTop="12dp"
+            android:hint="@string/profile_emergency_name_input"
+            app:hintEnabled="true">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etEditProfileEmergencyName"
+                style="@style/RegisterInputEditText"
+                android:inputType="textPersonName|textCapWords" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/RegisterInputLayout"
+            android:layout_marginTop="12dp"
+            android:hint="@string/profile_emergency_relation_input"
+            app:hintEnabled="true">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etEditProfileEmergencyRelation"
+                style="@style/RegisterInputEditText"
+                android:inputType="textCapSentences" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/RegisterInputLayout"
+            android:layout_marginTop="12dp"
+            android:hint="@string/profile_emergency_phone_input"
+            app:hintEnabled="true">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etEditProfileEmergencyPhone"
+                style="@style/RegisterInputEditText"
+                android:inputType="phone" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <TextView
+            style="@style/ProfileSectionTitle"
+            android:layout_marginTop="20dp"
+            android:text="@string/profile_medical_section" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/RegisterInputLayout"
+            android:layout_marginTop="12dp"
+            android:hint="@string/profile_diagnosis"
+            app:hintEnabled="true">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etEditProfileDiagnosis"
+                style="@style/RegisterInputEditText"
+                android:inputType="textCapSentences|textMultiLine"
+                android:maxLines="3" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/RegisterInputLayout"
+            android:layout_marginTop="12dp"
+            android:hint="@string/profile_allergies"
+            app:hintEnabled="true">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etEditProfileAllergies"
+                style="@style/RegisterInputEditText"
+                android:inputType="textCapSentences|textMultiLine"
+                android:maxLines="3" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/RegisterInputLayout"
+            android:layout_marginTop="12dp"
+            android:hint="@string/profile_chronic_conditions"
+            app:hintEnabled="true">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etEditProfileChronicConditions"
+                style="@style/RegisterInputEditText"
+                android:inputType="textCapSentences|textMultiLine"
+                android:maxLines="3" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <TextView
+            style="@style/ProfileSectionTitle"
+            android:layout_marginTop="20dp"
+            android:text="@string/profile_anthropometry_section" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/RegisterInputLayout"
+            android:layout_marginTop="12dp"
+            android:hint="@string/profile_height_hint"
+            app:hintEnabled="true">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etEditProfileHeight"
+                style="@style/RegisterInputEditText"
+                android:inputType="numberDecimal" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/RegisterInputLayout"
+            android:layout_marginTop="12dp"
+            android:hint="@string/profile_weight_hint"
+            app:hintEnabled="true">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etEditProfileWeight"
+                style="@style/RegisterInputEditText"
+                android:inputType="numberDecimal" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <TextView
+            style="@style/ProfileSectionTitle"
+            android:layout_marginTop="20dp"
+            android:text="@string/profile_insurance_section" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/RegisterInputLayout"
+            android:layout_marginTop="12dp"
+            android:hint="@string/profile_insurance_title"
+            app:hintEnabled="true">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etEditProfileInsuranceTitle"
+                style="@style/RegisterInputEditText"
+                android:inputType="textCapSentences" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/RegisterInputLayout"
+            android:layout_marginTop="12dp"
+            android:hint="@string/profile_insurance_policy_input"
+            app:hintEnabled="true">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etEditProfileInsurancePolicy"
+                style="@style/RegisterInputEditText"
+                android:inputType="text" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/RegisterInputLayout"
+            android:layout_marginTop="12dp"
+            android:hint="@string/profile_insurance_status_input"
+            app:hintEnabled="true">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etEditProfileInsuranceStatus"
+                style="@style/RegisterInputEditText"
+                android:inputType="textCapSentences" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:gravity="end"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCancelProfileEdit"
+                style="@style/Widget.MaterialComponents.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:text="@string/profile_cancel"
+                android:textAllCaps="false"
+                android:textColor="@color/primary" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSaveProfile"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_marginStart="8dp"
+                android:text="@string/profile_save"
+                android:textAllCaps="false"
+                android:textColor="@color/white"
+                app:backgroundTint="@color/primary"
+                app:cornerRadius="14dp" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

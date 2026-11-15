@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_health"
+        android:icon="@drawable/health_bottom_image"
+        android:title="Здоровье" />
+
+    <item
+        android:id="@+id/nav_medications"
+        android:icon="@drawable/pills_bottom_image"
+        android:title="Лекарства" />
+
+    <item
+        android:id="@+id/nav_records"
+        android:icon="@drawable/calendar_bottom_image"
+        android:title="Записи" />
+
+    <item
+        android:id="@+id/nav_profile"
+        android:icon="@drawable/profile_bottom_image"
+        android:title="Профиль" />
+</menu>

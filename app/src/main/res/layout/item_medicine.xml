@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/cardItem"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="10dp"
+    app:cardCornerRadius="20dp"
+    app:cardElevation="2dp"
+    app:cardBackgroundColor="@android:color/white"
+    app:strokeWidth="1dp"
+    app:strokeColor="#EFE8EA">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="14dp">
+
+        <!-- Чекбокс «принято» -->
+        <CheckBox
+            android:id="@+id/cbTaken"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:buttonTint="#8D1F3D"
+            android:clickable="false"
+            android:focusable="false" />
+
+        <!-- Название, дозировка, время -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:layout_marginStart="8dp">
+
+            <TextView
+                android:id="@+id/tvName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Аспирин"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:textColor="#24191D" />
+
+            <TextView
+                android:id="@+id/tvDosage"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="100 мг · Ежедневно"
+                android:textSize="14sp"
+                android:textColor="#8A7E83" />
+
+            <TextView
+                android:id="@+id/tvTime"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="09:00"
+                android:textSize="14sp"
+                android:textColor="#8D1F3D" />
+
+        </LinearLayout>
+
+        <!-- Кнопка редактирования (Таблетка) -->
+        <FrameLayout
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/round_pills">
+
+            <ImageButton
+                android:id="@+id/btnEdit"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Редактировать"
+                android:padding="10dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/pills_pills"
+                app:tint="#8D1F3D" /> <!-- Красим иконку в темно-красный -->
+        </FrameLayout>
+
+        <!-- Кнопка удаления (Корзина) -->
+        <FrameLayout
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/round_pills_off">
+
+            <ImageButton
+                android:id="@+id/btnDelete"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Удалить"
+                android:padding="10dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/pills_off"
+                app:tint="#B71C1C" /> <!-- Красим иконку в красный -->
+        </FrameLayout>
+
+    </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>
