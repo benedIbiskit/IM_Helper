@@ -19,6 +19,7 @@ android {
     }
 
     buildTypes {
+        debug { enableUnitTestCoverage = true }
         release {
             optimization {
                 enable = false
@@ -32,6 +33,7 @@ android {
 }
 
 dependencies {
+    implementation("androidx.security:security-crypto:1.1.0")
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.cardview)
