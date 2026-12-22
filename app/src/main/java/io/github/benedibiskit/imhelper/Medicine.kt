@@ -20,7 +20,7 @@ data class Medicine(
 )
 
 class MedicineStore(context: Context) {
-    private val preferences = context.getSharedPreferences("local_medicines", Context.MODE_PRIVATE)
+    private val preferences = context.securePreferences("local_medicines")
     private val storageKey = "medicines"
 
     fun clearAll() {

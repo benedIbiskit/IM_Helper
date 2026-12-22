@@ -28,10 +28,7 @@ internal data class ProfileDetails(
 internal class LocalAuthStore(context: Context) {
 
     private val appContext = context.applicationContext
-    private val preferences = appContext.getSharedPreferences(
-        REGISTRATION_PREFERENCES,
-        Context.MODE_PRIVATE
-    )
+    private val preferences = appContext.securePreferences(REGISTRATION_PREFERENCES)
 
     enum class RegistrationResult {
         STARTED,
@@ -80,10 +77,7 @@ internal class LocalAuthStore(context: Context) {
         ) { "Cannot complete registration without saved credentials." }
 
         MedicineStore(appContext).clearAll()
-        val appointments = appContext.getSharedPreferences(
-            APPOINTMENTS_PREFERENCES,
-            Context.MODE_PRIVATE
-        )
+        val appointments = appContext.securePreferences(APPOINTMENTS_PREFERENCES)
         check(appointments.edit().remove(APPOINTMENTS_KEY).commit()) {
             "Unable to clear saved appointments."
         }

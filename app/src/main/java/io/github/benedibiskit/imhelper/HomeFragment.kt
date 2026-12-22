@@ -43,15 +43,13 @@ import java.util.Locale
 
 class HomeFragment : Fragment() {
 
-    private lateinit var historyStore: MetricHistoryStore
-    private lateinit var waterIntakeStore: WaterIntakeStore
-    private lateinit var stepCounterHistory: StepCounterHistory
+    private val model by lazy { androidx.lifecycle.ViewModelProvider(this)[HomeViewModel::class.java] }
     private var sensorManager: SensorManager? = null
     private var stepCounterSensor: Sensor? = null
     private val dateHandler = Handler(Looper.getMainLooper())
     private val dateRefresh = object : Runnable {
         override fun run() {
-            stepCounterHistory.persistCurrent()
+            model.stepCounterHistory.persistCurrent()
             updateTodayDate()
             scheduleDateRefresh()
         }
@@ -74,7 +72,7 @@ class HomeFragment : Fragment() {
     private val stepCounterListener = object : SensorEventListener {
         override fun onSensorChanged(event: SensorEvent) {
             val totalSteps = event.values.firstOrNull()?.toLong() ?: return
-            val todaySteps = stepCounterHistory.recordSensorTotal(totalSteps)
+            val todaySteps = model.stepCounterHistory.recordSensorTotal(totalSteps)
             view?.let { renderStepCounter(it, todaySteps) }
         }
 
@@ -100,9 +98,6 @@ class HomeFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        historyStore = MetricHistoryStore(requireContext())
-        waterIntakeStore = WaterIntakeStore(requireContext())
-        stepCounterHistory = StepCounterHistory(requireContext())
 
         bindMetricCard(view, HealthMetric.PULSE, R.id.cardPulse, R.id.tvPulseValue)
         bindMetricCard(view, HealthMetric.PRESSURE, R.id.cardPressure, R.id.tvPressureValue)
@@ -148,9 +143,7 @@ class HomeFragment : Fragment() {
 
     override fun onPause() {
         dateHandler.removeCallbacks(dateRefresh)
-        if (::stepCounterHistory.isInitialized) {
-            stepCounterHistory.persistCurrent()
-        }
+        model.stepCounterHistory.persistCurrent()
         sensorManager?.unregisterListener(stepCounterListener)
         super.onPause()
     }
@@ -182,10 +175,10 @@ class HomeFragment : Fragment() {
 
     private fun bindWaterCounter(root: View) {
         root.findViewById<View>(R.id.btnWaterPlusHome).setOnClickListener {
-            saveWaterIntake(waterIntakeStore.addGlass())
+            saveWaterIntake(model.waterIntakeStore.addGlass())
         }
         root.findViewById<View>(R.id.btnWaterMinusHome).setOnClickListener {
-            saveWaterIntake(waterIntakeStore.removeGlass())
+            saveWaterIntake(model.waterIntakeStore.removeGlass())
         }
         renderWaterCounter(root)
     }
@@ -202,7 +195,7 @@ class HomeFragment : Fragment() {
     }
 
     private fun renderWaterCounter(root: View) {
-        val glasses = waterIntakeStore.today()
+        val glasses = model.waterIntakeStore.today()
         root.findViewById<TextView>(R.id.tvWaterProgressHome)?.text =
             getString(R.string.recommendation_water_progress, glasses)
         root.findViewById<TextView>(R.id.tvWaterProgress)?.text =
@@ -217,7 +210,7 @@ class HomeFragment : Fragment() {
         root.findViewById<View>(R.id.btnEnableStepCounter).setOnClickListener {
             requestStepCounterPermission()
         }
-        renderStepCounter(root, stepCounterHistory.today())
+        renderStepCounter(root, model.stepCounterHistory.today())
         if (stepCounterSensor == null) {
             updateStepCounterStatus(R.string.steps_sensor_unavailable)
             root.findViewById<View>(R.id.btnEnableStepCounter).visibility = View.GONE
@@ -292,10 +285,10 @@ class HomeFragment : Fragment() {
     }
 
     private fun showStepHistory() {
-        stepCounterHistory.persistCurrent()
+        model.stepCounterHistory.persistCurrent()
         val content = layoutInflater.inflate(R.layout.dialog_steps_history, null, false)
-        val history = stepCounterHistory.history()
-        val todaySteps = stepCounterHistory.today()
+        val history = model.stepCounterHistory.history()
+        val todaySteps = model.stepCounterHistory.today()
         content.findViewById<TextView>(R.id.tvStepsTodayDetails).text =
             resources.getQuantityString(R.plurals.steps_count, todaySteps, todaySteps)
         content.findViewById<StepHistoryChartView>(R.id.stepsHistoryChart).history = history
@@ -320,26 +313,20 @@ class HomeFragment : Fragment() {
     private fun bindMetricCard(root: View, metric: HealthMetric, cardId: Int, valueId: Int) {
         val card = root.findViewById<View>(cardId)
         val value = root.findViewById<TextView>(valueId)
-        value.text = metric.formattedValue(historyStore.current(metric))
+        value.text = metric.formattedValue(model.historyStore.current(metric))
         card.setOnClickListener { showMetricDetails(metric) }
         card.contentDescription = getString(R.string.metric_card_content_description, getString(metric.titleRes))
     }
 
     private fun bindHomeRecommendation(root: View) {
-        val orderedMetrics = HealthMetric.values().toList()
-        val priorityMetric = orderedMetrics.firstOrNull { metric ->
-            historyStore.hasMeasurements(metric) &&
-                metric.status(requireContext(), historyStore.current(metric)) ==
-                getString(R.string.metric_status_check)
-        } ?: orderedMetrics.firstOrNull { !historyStore.hasMeasurements(it) }
-            ?: orderedMetrics.first()
-        val hasMeasurement = historyStore.hasMeasurements(priorityMetric)
+        val priorityMetric = model.priorityMetric()
+        val hasMeasurement = model.historyStore.hasMeasurements(priorityMetric)
         root.findViewById<TextView>(R.id.textView).text =
             getString(R.string.home_recommendation_title, getString(priorityMetric.titleRes))
         root.findViewById<TextView>(R.id.textView2).text =
             priorityMetric.recommendation(
                 requireContext(),
-                historyStore.current(priorityMetric),
+                model.historyStore.current(priorityMetric),
                 hasMeasurement
             )
     }
@@ -376,13 +363,13 @@ class HomeFragment : Fragment() {
     }
 
     private fun bindMetricDetails(content: View, metric: HealthMetric) {
-        val current = historyStore.current(metric)
-        val series = historyStore.history(metric)
-        val dates = historyStore.historyDates(metric)
-        val hasMeasurements = historyStore.hasMeasurements(metric)
-        val previous = historyStore.previous(metric)
-        val time = historyStore.timestamp(metric)
-        val date = historyStore.date(metric)
+        val current = model.historyStore.current(metric)
+        val series = model.historyStore.history(metric)
+        val dates = model.historyStore.historyDates(metric)
+        val hasMeasurements = model.historyStore.hasMeasurements(metric)
+        val previous = model.historyStore.previous(metric)
+        val time = model.historyStore.timestamp(metric)
+        val date = model.historyStore.date(metric)
         val accent = metric.accentColor
         val soft = metric.softColor
 
@@ -472,7 +459,7 @@ class HomeFragment : Fragment() {
             getString(R.string.metric_edit_title, getString(metric.titleRes))
         content.findViewById<TextView>(R.id.tvEditMetricLabel).text =
             getString(R.string.metric_value_label, getString(metric.unitRes))
-        input.setText(historyStore.current(metric))
+        input.setText(model.historyStore.current(metric))
         input.inputType = when (metric) {
             HealthMetric.PRESSURE -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
             HealthMetric.GLUCOSE -> InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
@@ -486,7 +473,7 @@ class HomeFragment : Fragment() {
         content.findViewById<MaterialButton>(R.id.btnSaveMetric).apply {
             backgroundTintList = android.content.res.ColorStateList.valueOf(metric.accentColor)
             setOnClickListener {
-                val value = validateInput(metric, input.text?.toString().orEmpty())
+                val value = model.normalizeMeasurement(metric, input.text?.toString().orEmpty())
                 if (value == null) {
                     inputLayout.error = getString(R.string.metric_save_error)
                     return@setOnClickListener
@@ -494,7 +481,7 @@ class HomeFragment : Fragment() {
 
                 inputLayout.error = null
                 val timestamp = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
-                historyStore.save(metric, value, timestamp)
+                model.historyStore.save(metric, value, timestamp)
                 refreshCard(metric)
                 bindHomeRecommendation(requireView())
                 metricDialogContent?.let { bindMetricDetails(it, metric) }
@@ -513,26 +500,6 @@ class HomeFragment : Fragment() {
         editDialog.show()
     }
 
-    private fun validateInput(metric: HealthMetric, input: String): String? {
-        val normalized = input.trim().replace(',', '.')
-        return when (metric) {
-            HealthMetric.PULSE -> normalized.toIntOrNull()
-                ?.takeIf { it in 30..220 }?.toString()
-            HealthMetric.SPO2 -> normalized.toIntOrNull()
-                ?.takeIf { it in 50..100 }?.toString()
-            HealthMetric.GLUCOSE -> normalized.toDoubleOrNull()
-                ?.takeIf { it in 0.1..50.0 }
-                ?.let { String.format(Locale.US, "%.1f", it) }
-            HealthMetric.PRESSURE -> {
-                val match = Regex("^(\\d{2,3})\\s*/\\s*(\\d{2,3})$").matchEntire(normalized)
-                    ?: return null
-                val systolic = match.groupValues[1].toIntOrNull() ?: return null
-                val diastolic = match.groupValues[2].toIntOrNull() ?: return null
-                if (systolic !in 50..250 || diastolic !in 30..150) null else "$systolic/$diastolic"
-            }
-        }
-    }
-
     private fun refreshCard(metric: HealthMetric) {
         val valueId = when (metric) {
             HealthMetric.PULSE -> R.id.tvPulseValue
@@ -541,7 +508,7 @@ class HomeFragment : Fragment() {
             HealthMetric.SPO2 -> R.id.tvSpo2Value
         }
         view?.findViewById<TextView>(valueId)?.text =
-            metric.formattedValue(historyStore.current(metric))
+            metric.formattedValue(model.historyStore.current(metric))
     }
 
     private fun roundedBackground(color: Int, radiusDp: Float): android.graphics.drawable.GradientDrawable =
@@ -562,14 +529,14 @@ class HomeFragment : Fragment() {
         content.findViewById<View>(R.id.recommendationWaterCard).apply {
             visibility = View.VISIBLE
             setOnClickListener {
-                saveWaterIntake(waterIntakeStore.addGlass())
+                saveWaterIntake(model.waterIntakeStore.addGlass())
             }
         }
         content.findViewById<View>(R.id.btnWaterPlusDialog).setOnClickListener {
-            saveWaterIntake(waterIntakeStore.addGlass())
+            saveWaterIntake(model.waterIntakeStore.addGlass())
         }
         content.findViewById<View>(R.id.btnWaterMinusDialog).setOnClickListener {
-            saveWaterIntake(waterIntakeStore.removeGlass())
+            saveWaterIntake(model.waterIntakeStore.removeGlass())
         }
         content.findViewById<View>(R.id.recommendationWalkCard).visibility = View.VISIBLE
         content.findViewById<View>(R.id.recommendationSleepCard).visibility = View.VISIBLE
@@ -583,11 +550,11 @@ class HomeFragment : Fragment() {
         val recommendations = content.findViewById<LinearLayout>(R.id.metricRecommendationList)
         recommendations.removeAllViews()
         HealthMetric.values().forEach { metric ->
-            val hasMeasurement = historyStore.hasMeasurements(metric)
+            val hasMeasurement = model.historyStore.hasMeasurements(metric)
             recommendations.addView(
                 createMetricRecommendationCard(
                     metric,
-                    historyStore.current(metric),
+                    model.historyStore.current(metric),
                     hasMeasurement
                 )
             )
@@ -705,7 +672,7 @@ class HomeFragment : Fragment() {
             override fun onMeasurement(metric: HealthMetric, value: String, measuredAtMillis: Long?) {
                 val measuredAt = measuredAtMillis?.let(::Date) ?: Date()
                 val timestamp = SimpleDateFormat("HH:mm", Locale.getDefault()).format(measuredAt)
-                val validValue = validateInput(metric, value)
+                val validValue = model.normalizeMeasurement(metric, value)
                 if (validValue == null) {
                     if (isAdded) {
                         Toast.makeText(
@@ -717,7 +684,7 @@ class HomeFragment : Fragment() {
                     return
                 }
                 if (!isAdded || view == null) return
-                historyStore.save(metric, validValue, timestamp, measuredAt)
+                model.historyStore.save(metric, validValue, timestamp, measuredAt)
                 refreshCard(metric)
                 bindHomeRecommendation(requireView())
                 if (metricDialogMetric == metric) {

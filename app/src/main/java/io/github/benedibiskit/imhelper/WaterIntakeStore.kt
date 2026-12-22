@@ -6,10 +6,7 @@ import java.util.Date
 import java.util.Locale
 
 internal class WaterIntakeStore(context: Context) {
-    private val preferences = context.applicationContext.getSharedPreferences(
-        PREFERENCES,
-        Context.MODE_PRIVATE
-    )
+    private val preferences = context.applicationContext.securePreferences(PREFERENCES)
 
     fun today(): Int {
         val today = todayKey()

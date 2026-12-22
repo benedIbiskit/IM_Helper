@@ -216,7 +216,7 @@ class CalendarFragment : Fragment() {
                     .put("notes", appointment.notes)
             )
         }
-        requireContext().getSharedPreferences(APPOINTMENTS_PREFERENCES, 0)
+        requireContext().securePreferences(APPOINTMENTS_PREFERENCES)
             .edit()
             .putString(APPOINTMENTS_KEY, values.toString())
             .apply()
@@ -224,7 +224,7 @@ class CalendarFragment : Fragment() {
 
     private fun loadAppointments(): List<Appointment> {
         val stored = requireContext()
-            .getSharedPreferences(APPOINTMENTS_PREFERENCES, 0)
+            .securePreferences(APPOINTMENTS_PREFERENCES)
             .getString(APPOINTMENTS_KEY, null) ?: return emptyList()
 
         return try {
@@ -241,7 +241,7 @@ class CalendarFragment : Fragment() {
                 )
             }
         } catch (error: JSONException) {
-            Log.e(TAG, "Unable to load saved appointments", error)
+            Log.e(TAG, "Unable to load saved appointments")
             emptyList()
         }
     }

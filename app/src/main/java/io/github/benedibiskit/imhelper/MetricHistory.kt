@@ -5,7 +5,6 @@ import android.util.Log
 import androidx.annotation.ColorInt
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.core.graphics.toColorInt
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -28,22 +27,22 @@ enum class HealthMetric(
 ) {
     PULSE(
         "pulse", R.string.metric_pulse, R.string.pulse_unit, R.drawable.pulse_image,
-        "#8D1F3D".toColorInt(), "#F5E6EA".toColorInt(), "0",
+        0xFF8D1F3D.toInt(), 0xFFF5E6EA.toInt(), "0",
         R.string.pulse_target, R.string.pulse_description, R.string.pulse_advice
     ),
     PRESSURE(
         "pressure", R.string.metric_pressure, R.string.pressure_unit, R.drawable.pressure_image,
-        "#3686C9".toColorInt(), "#EAF3FB".toColorInt(), "0/0",
+        0xFF3686C9.toInt(), 0xFFEAF3FB.toInt(), "0/0",
         R.string.pressure_target, R.string.pressure_description, R.string.pressure_advice
     ),
     GLUCOSE(
         "glucose", R.string.metric_glucose, R.string.glucose_unit, R.drawable.glucose_image,
-        "#8060A8".toColorInt(), "#F2ECF8".toColorInt(), "0.0",
+        0xFF8060A8.toInt(), 0xFFF2ECF8.toInt(), "0.0",
         R.string.glucose_target, R.string.glucose_description, R.string.glucose_advice
     ),
     SPO2(
         "spo2", R.string.metric_spo2, R.string.spo2_unit, R.drawable.oxygen_pressure,
-        "#199D78".toColorInt(), "#E5F5F0".toColorInt(), "0",
+        0xFF199D78.toInt(), 0xFFE5F5F0.toInt(), "0",
         R.string.spo2_target, R.string.spo2_description, R.string.spo2_advice
     );
 
@@ -90,10 +89,7 @@ enum class HealthMetric(
 }
 
 class MetricHistoryStore(context: Context) {
-    private val preferences = context.applicationContext.getSharedPreferences(
-        "health_metric_history",
-        Context.MODE_PRIVATE
-    )
+    private val preferences = context.applicationContext.securePreferences("health_metric_history")
 
     fun current(metric: HealthMetric): String =
         readRecords(metric).lastOrNull()?.value ?: metric.initialValue
@@ -166,7 +162,7 @@ class MetricHistoryStore(context: Context) {
                 .sortedBy { it.date }
                 .takeLast(MAX_DAILY_READINGS)
         } catch (error: JSONException) {
-            Log.w(TAG, "Migrating legacy metric history for ${metric.key}", error)
+            Log.w(TAG, "Migrating legacy metric history for ${metric.key}")
             legacyReading(metric)
         }
     }

@@ -19,10 +19,7 @@ import java.util.Locale
 data class DailyStepCount(val date: String, val steps: Int)
 
 internal class StepCounterHistory(context: Context) {
-    private val preferences = context.applicationContext.getSharedPreferences(
-        PREFERENCES,
-        Context.MODE_PRIVATE
-    )
+    private val preferences = context.applicationContext.securePreferences(PREFERENCES)
     private var activeDate: String? = null
     private var activeBaseline = 0L
     private var activeSteps = 0
@@ -46,7 +43,7 @@ internal class StepCounterHistory(context: Context) {
                 .sortedBy(DailyStepCount::date)
                 .takeLast(MAX_DAILY_READINGS)
         } catch (error: JSONException) {
-            android.util.Log.w(TAG, "Unable to read step history.", error)
+            android.util.Log.w(TAG, "Unable to read step history.")
             emptyList()
         }
     }

@@ -233,7 +233,7 @@ internal class MedicalBluetoothManager(
                     .orEmpty()
                 val services = advertisedServices + serviceData
                 val name = result.scanRecord?.deviceName
-                    ?: runCatching { result.device.name }.getOrNull()
+                    ?: try { result.device.name } catch (_: SecurityException) { null }
                     ?: "Bluetooth ${address.takeLast(5)}"
                 val candidate = NearbyBluetoothDevice(address, name, services)
                 if (devices[address] != candidate) {
@@ -306,7 +306,12 @@ internal class MedicalBluetoothManager(
                     })
                     ?: return@forEach
                 measurementCount++
-                if (!gatt.setCharacteristicNotification(characteristic, true)) {
+                val subscribed = try {
+                    gatt.setCharacteristicNotification(characteristic, true)
+                } catch (_: SecurityException) {
+                    false
+                }
+                if (!subscribed) {
                     measurementCount--
                     Log.w(TAG, "Unable to enable updates for ${characteristic.uuid}")
                     return@forEach
