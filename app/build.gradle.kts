@@ -3,13 +3,13 @@ plugins {
 }
 
 android {
-    namespace = "com.example.im_helper"
+    namespace = "io.github.benedibiskit.imhelper"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.example.im_helper"
+        applicationId = "io.github.benedibiskit.imhelper"
         minSdk = 26
         targetSdk = 37
         versionCode = 1

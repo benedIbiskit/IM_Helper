@@ -1,4 +1,4 @@
-package com.example.im_helper
+package io.github.benedibiskit.imhelper
 
 import android.os.Bundle
 import androidx.fragment.app.Fragment

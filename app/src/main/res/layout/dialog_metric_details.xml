@@ -204,7 +204,7 @@
                     </LinearLayout>
                 </LinearLayout>
 
-                <com.example.im_helper.MetricHistoryChartView
+                <io.github.benedibiskit.imhelper.MetricHistoryChartView
                     android:id="@+id/metricChart"
                     android:layout_width="match_parent"
                     android:layout_height="210dp"
