@@ -18,3 +18,4 @@ local.properties
 *.keystore
 *.p12
 keystore.properties
+.kotlin/

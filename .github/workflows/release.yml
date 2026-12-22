@@ -1,0 +1,47 @@
+name: Android CD
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  release:
+    environment: release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager "platforms;android-37" "build-tools;37.0.0"
+      - name: Check revision and build
+        run: |
+          git fetch origin main
+          git merge-base --is-ancestor HEAD origin/main
+          bash gradlew testDebugUnitTest lintDebug assembleRelease
+          tools="$ANDROID_HOME/build-tools/37.0.0"
+          apk=app/build/outputs/apk/release/app-release-unsigned.apk
+          test "v$("$tools/aapt" dump badging "$apk" | sed -n "s/^package:.*versionName='\([^']*\)'.*/\1/p")" = "$GITHUB_REF_NAME"
+          "$tools/zipalign" -f -P 16 4 "$apk" "$RUNNER_TEMP/aligned.apk"
+      - name: Sign and verify APK
+        env:
+          SIGNING_STORE: ${{ secrets.SIGNING_STORE }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          umask 077
+          key="$RUNNER_TEMP/release.jks"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "${SIGNING_STORE:?Missing release keystore}" | base64 -d > "$key"
+          signer="$ANDROID_HOME/build-tools/37.0.0/apksigner"
+          "$signer" sign --ks "$key" --ks-key-alias "$KEY_ALIAS" --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD --out IM_Helper.apk "$RUNNER_TEMP/aligned.apk"
+          "$signer" verify --verbose --print-certs IM_Helper.apk
+          sha256sum IM_Helper.apk > IM_Helper.apk.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signed-apk
+          path: IM_Helper.apk*
+          if-no-files-found: error
