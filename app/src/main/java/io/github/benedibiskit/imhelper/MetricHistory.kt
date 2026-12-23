@@ -91,24 +91,7 @@ enum class HealthMetric(
 class MetricHistoryStore(context: Context) {
     private val preferences = context.applicationContext.securePreferences("health_metric_history")
 
-    fun current(metric: HealthMetric): String =
-        readRecords(metric).lastOrNull()?.value ?: metric.initialValue
-
-    fun history(metric: HealthMetric): List<String> = readRecords(metric).map { it.value }
-
-    fun historyDates(metric: HealthMetric): List<String> = readRecords(metric).map { it.date }
-
-    fun hasMeasurements(metric: HealthMetric): Boolean = readRecords(metric).isNotEmpty()
-
-    fun previous(metric: HealthMetric): String {
-        val records = readRecords(metric)
-        return records.getOrNull(records.lastIndex - 1)?.value ?: records.lastOrNull()?.value
-            ?: metric.initialValue
-    }
-
-    fun timestamp(metric: HealthMetric): String = readRecords(metric).lastOrNull()?.time.orEmpty()
-
-    fun date(metric: HealthMetric): String = readRecords(metric).lastOrNull()?.date.orEmpty()
+    internal fun snapshot(metric: HealthMetric) = MetricSnapshot(metric, readRecords(metric))
 
     fun save(
         metric: HealthMetric,
@@ -186,15 +169,21 @@ class MetricHistoryStore(context: Context) {
         return SimpleDateFormat(DATE_FORMAT, Locale.US).format(date)
     }
 
-    private data class MetricReading(
-        val value: String,
-        val date: String,
-        val time: String
-    )
-
     private companion object {
         const val MAX_DAILY_READINGS = 7
         const val DATE_FORMAT = "yyyy-MM-dd"
         const val TAG = "MetricHistoryStore"
     }
+}
+
+internal data class MetricReading(val value: String, val date: String, val time: String)
+
+internal class MetricSnapshot(val metric: HealthMetric, records: List<MetricReading>) {
+    val current = records.lastOrNull()?.value ?: metric.initialValue
+    val previous = records.getOrNull(records.lastIndex - 1)?.value ?: current
+    val hasMeasurements = records.isNotEmpty()
+    val time = records.lastOrNull()?.time.orEmpty()
+    val date = records.lastOrNull()?.date.orEmpty()
+    val series = records.map { it.value }
+    val dates = records.map { it.date }
 }

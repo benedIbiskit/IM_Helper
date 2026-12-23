@@ -313,21 +313,21 @@ class HomeFragment : Fragment() {
     private fun bindMetricCard(root: View, metric: HealthMetric, cardId: Int, valueId: Int) {
         val card = root.findViewById<View>(cardId)
         val value = root.findViewById<TextView>(valueId)
-        value.text = metric.formattedValue(model.historyStore.current(metric))
+        value.text = metric.formattedValue(model.snapshot(metric).current)
         card.setOnClickListener { showMetricDetails(metric) }
         card.contentDescription = getString(R.string.metric_card_content_description, getString(metric.titleRes))
     }
 
     private fun bindHomeRecommendation(root: View) {
-        val priorityMetric = model.priorityMetric()
-        val hasMeasurement = model.historyStore.hasMeasurements(priorityMetric)
+        val reading = model.priorityMetric()
+        val priorityMetric = reading.metric
         root.findViewById<TextView>(R.id.textView).text =
             getString(R.string.home_recommendation_title, getString(priorityMetric.titleRes))
         root.findViewById<TextView>(R.id.textView2).text =
             priorityMetric.recommendation(
                 requireContext(),
-                model.historyStore.current(priorityMetric),
-                hasMeasurement
+                reading.current,
+                reading.hasMeasurements
             )
     }
 
@@ -363,13 +363,14 @@ class HomeFragment : Fragment() {
     }
 
     private fun bindMetricDetails(content: View, metric: HealthMetric) {
-        val current = model.historyStore.current(metric)
-        val series = model.historyStore.history(metric)
-        val dates = model.historyStore.historyDates(metric)
-        val hasMeasurements = model.historyStore.hasMeasurements(metric)
-        val previous = model.historyStore.previous(metric)
-        val time = model.historyStore.timestamp(metric)
-        val date = model.historyStore.date(metric)
+        val reading = model.snapshot(metric)
+        val current = reading.current
+        val series = reading.series
+        val dates = reading.dates
+        val hasMeasurements = reading.hasMeasurements
+        val previous = reading.previous
+        val time = reading.time
+        val date = reading.date
         val accent = metric.accentColor
         val soft = metric.softColor
 
@@ -459,7 +460,7 @@ class HomeFragment : Fragment() {
             getString(R.string.metric_edit_title, getString(metric.titleRes))
         content.findViewById<TextView>(R.id.tvEditMetricLabel).text =
             getString(R.string.metric_value_label, getString(metric.unitRes))
-        input.setText(model.historyStore.current(metric))
+        input.setText(model.snapshot(metric).current)
         input.inputType = when (metric) {
             HealthMetric.PRESSURE -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
             HealthMetric.GLUCOSE -> InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
@@ -473,15 +474,13 @@ class HomeFragment : Fragment() {
         content.findViewById<MaterialButton>(R.id.btnSaveMetric).apply {
             backgroundTintList = android.content.res.ColorStateList.valueOf(metric.accentColor)
             setOnClickListener {
-                val value = model.normalizeMeasurement(metric, input.text?.toString().orEmpty())
+                val value = model.recordMeasurement(metric, input.text?.toString().orEmpty())
                 if (value == null) {
                     inputLayout.error = getString(R.string.metric_save_error)
                     return@setOnClickListener
                 }
 
                 inputLayout.error = null
-                val timestamp = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
-                model.historyStore.save(metric, value, timestamp)
                 refreshCard(metric)
                 bindHomeRecommendation(requireView())
                 metricDialogContent?.let { bindMetricDetails(it, metric) }
@@ -508,7 +507,7 @@ class HomeFragment : Fragment() {
             HealthMetric.SPO2 -> R.id.tvSpo2Value
         }
         view?.findViewById<TextView>(valueId)?.text =
-            metric.formattedValue(model.historyStore.current(metric))
+            metric.formattedValue(model.snapshot(metric).current)
     }
 
     private fun roundedBackground(color: Int, radiusDp: Float): android.graphics.drawable.GradientDrawable =
@@ -550,12 +549,12 @@ class HomeFragment : Fragment() {
         val recommendations = content.findViewById<LinearLayout>(R.id.metricRecommendationList)
         recommendations.removeAllViews()
         HealthMetric.values().forEach { metric ->
-            val hasMeasurement = model.historyStore.hasMeasurements(metric)
+            val reading = model.snapshot(metric)
             recommendations.addView(
                 createMetricRecommendationCard(
                     metric,
-                    model.historyStore.current(metric),
-                    hasMeasurement
+                    reading.current,
+                    reading.hasMeasurements
                 )
             )
         }
@@ -670,21 +669,16 @@ class HomeFragment : Fragment() {
             }
 
             override fun onMeasurement(metric: HealthMetric, value: String, measuredAtMillis: Long?) {
-                val measuredAt = measuredAtMillis?.let(::Date) ?: Date()
-                val timestamp = SimpleDateFormat("HH:mm", Locale.getDefault()).format(measuredAt)
-                val validValue = model.normalizeMeasurement(metric, value)
+                if (!isAdded || view == null) return
+                val validValue = model.recordMeasurement(metric, value, measuredAtMillis)
                 if (validValue == null) {
-                    if (isAdded) {
-                        Toast.makeText(
-                            requireContext(),
-                            R.string.bluetooth_invalid_measurement,
-                            Toast.LENGTH_LONG
-                        ).show()
-                    }
+                    Toast.makeText(
+                        requireContext(),
+                        R.string.bluetooth_invalid_measurement,
+                        Toast.LENGTH_LONG
+                    ).show()
                     return
                 }
-                if (!isAdded || view == null) return
-                model.historyStore.save(metric, validValue, timestamp, measuredAt)
                 refreshCard(metric)
                 bindHomeRecommendation(requireView())
                 if (metricDialogMetric == metric) {
