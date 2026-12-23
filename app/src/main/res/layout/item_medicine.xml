@@ -22,11 +22,11 @@
         <!-- Чекбокс «принято» -->
         <CheckBox
             android:id="@+id/cbTaken"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:buttonTint="#8D1F3D"
-            android:clickable="false"
-            android:focusable="false" />
+            android:clickable="true"
+            android:focusable="true" />
 
         <!-- Название, дозировка, время -->
         <LinearLayout
@@ -67,8 +67,8 @@
 
         <!-- Кнопка редактирования (Таблетка) -->
         <FrameLayout
-            android:layout_width="44dp"
-            android:layout_height="44dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="@drawable/round_pills">
 
             <ImageButton
@@ -85,8 +85,8 @@
 
         <!-- Кнопка удаления (Корзина) -->
         <FrameLayout
-            android:layout_width="44dp"
-            android:layout_height="44dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:layout_marginStart="8dp"
             android:background="@drawable/round_pills_off">
 

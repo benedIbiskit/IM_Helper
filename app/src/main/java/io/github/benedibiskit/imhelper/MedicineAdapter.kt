@@ -49,7 +49,12 @@ class MedicineAdapter(
                 medicine.dosage,
                 medicine.frequency
             )
-            time.text = medicine.time
+            time.text = when {
+                medicine.remainingDays == 0 -> itemView.context.getString(R.string.reminder_expired)
+                medicine.reminder -> itemView.context.getString(R.string.reminder_enabled, medicine.time)
+                else -> medicine.time
+            }
+            taken.isEnabled = medicine.remainingDays > 0
             taken.setOnCheckedChangeListener(null)
             taken.isChecked = medicine.takenToday
             taken.setOnClickListener {

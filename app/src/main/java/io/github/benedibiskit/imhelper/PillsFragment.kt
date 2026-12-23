@@ -1,6 +1,16 @@
 package io.github.benedibiskit.imhelper
 
+import android.Manifest
 import android.app.TimePickerDialog
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.lifecycle.ViewModelProvider
+import com.google.android.material.materialswitch.MaterialSwitch
+import java.time.LocalDate
+import java.time.ZonedDateTime
 import android.os.Bundle
 import android.os.LocaleList
 import android.view.LayoutInflater
@@ -25,13 +35,43 @@ import java.util.Locale
 
 class PillsFragment : Fragment() {
 
-    private lateinit var medicineStore: MedicineStore
+    private val model by lazy { ViewModelProvider(this)[PillsViewModel::class.java] }
+    private val medicines get() = model.medicines
+    private val permission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        view?.let { renderMedicines() }
+    }
+    private var editDialog: androidx.appcompat.app.AlertDialog? = null
+    private val nextDay = Runnable { refreshDay() }
+
+    override fun onResume() {
+        super.onResume()
+        refreshDay()
+    }
+
+    private fun refreshDay() {
+        model.refresh()
+        renderMedicines()
+        updateProgress()
+        val now = ZonedDateTime.now()
+        val tomorrow = now.toLocalDate().plusDays(1).atStartOfDay(now.zone)
+        counter.removeCallbacks(nextDay)
+        counter.postDelayed(nextDay, java.time.Duration.between(now, tomorrow).toMillis() + 100)
+    }
+
+    override fun onPause() {
+        counter.removeCallbacks(nextDay)
+        super.onPause()
+    }
+
+    override fun onDestroyView() {
+        editDialog?.dismiss()
+        editDialog = null
+        super.onDestroyView()
+    }
     private lateinit var medicineAdapter: MedicineAdapter
     private lateinit var counter: TextView
     private lateinit var progressBar: ProgressBar
     private lateinit var percent: TextView
-    private var query = ""
-    private var medicines = emptyList<Medicine>()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -41,7 +81,6 @@ class PillsFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        medicineStore = MedicineStore(requireContext())
         counter = view.findViewById(R.id.tvCounter)
         progressBar = view.findViewById(R.id.progressBar)
         percent = view.findViewById(R.id.tvPercent)
@@ -56,14 +95,15 @@ class PillsFragment : Fragment() {
             adapter = medicineAdapter
         }
         val search = view.findViewById<android.widget.EditText>(R.id.medicineSearch)
-        search.setText(query)
+        search.setText(model.query)
         search.doAfterTextChanged {
-            query = it?.toString().orEmpty()
+            model.query = it?.toString().orEmpty()
             renderMedicines()
         }
-        medicines = medicineStore.getAll()
-        renderMedicines()
-        updateProgress()
+        view.findViewById<View>(R.id.reminderSettings).setOnClickListener {
+            startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, requireContext().packageName))
+        }
 
         view.findViewById<MaterialButton>(R.id.btnAdd).setOnClickListener {
             showMedicineDialog(null)
@@ -79,6 +119,7 @@ class PillsFragment : Fragment() {
         content.findViewById<TextView>(R.id.tvMedicineDialogTitle).setText(
             if (medicine == null) R.string.medicine_add_title else R.string.medicine_edit_title
         )
+        editDialog = dialog
         val name = content.findViewById<TextInputEditText>(R.id.etMedicineName)
         val purpose = content.findViewById<TextInputEditText>(R.id.etMedicinePurpose)
         val course = content.findViewById<TextInputEditText>(R.id.etMedicineCourse)
@@ -112,15 +153,29 @@ class PillsFragment : Fragment() {
             time.setText(it.time)
         }
 
+        val reminder = content.findViewById<MaterialSwitch>(R.id.dailyReminder)
+        val hint = content.findViewById<TextView>(R.id.reminderHint)
+        reminder.isChecked = medicine?.reminder == true && medicine.remainingDays > 0
+        fun syncReminder() {
+            val daily = frequency.text.toString() == getString(R.string.medicine_frequency_daily)
+            reminder.isEnabled = daily
+            if (!daily) reminder.isChecked = false
+            hint.setText(if (daily) R.string.reminder_hint else R.string.reminder_daily_only)
+        }
+        frequency.doAfterTextChanged { syncReminder() }
+        syncReminder()
+        val openedOn = LocalDate.now()
+
         fun openTimePicker() {
             val now = Calendar.getInstance()
+            val selected = runCatching { java.time.LocalTime.parse(time.text.toString()) }.getOrNull()
             TimePickerDialog(
                 requireContext(),
                 { _, hour, minute ->
-                    time.setText(String.format(Locale.getDefault(), "%02d:%02d", hour, minute))
+                    time.setText(String.format(Locale.US, "%02d:%02d", hour, minute))
                 },
-                now.get(Calendar.HOUR_OF_DAY),
-                now.get(Calendar.MINUTE),
+                selected?.hour ?: now.get(Calendar.HOUR_OF_DAY),
+                selected?.minute ?: now.get(Calendar.MINUTE),
                 true
             ).show()
         }
@@ -178,6 +233,7 @@ class PillsFragment : Fragment() {
             }
             if (!isValid) return@setOnClickListener
 
+            val today = LocalDate.now()
             val updated = Medicine(
                 id = medicine?.id ?: java.util.UUID.randomUUID().toString(),
                 name = cleanName,
@@ -189,14 +245,19 @@ class PillsFragment : Fragment() {
                 dosage = cleanDosage,
                 frequency = cleanFrequency,
                 time = cleanTime,
-                takenToday = medicine?.takenToday ?: false
+                takenToday = medicine?.takenToday == true && medicine.recordedOn == today,
+                reminder = reminder.isChecked && remainingDays > 0,
+                recordedOn = openedOn
             )
-            medicines = if (medicine == null) {
-                medicines + updated
-            } else {
-                medicines.map { if (it.id == medicine.id) updated else it }
+            val current = updated.onDay(today)
+            model.update(current)
+            renderMedicines()
+            updateProgress()
+            if (current.reminder && current.remainingDays > 0 && Build.VERSION.SDK_INT >= 33 &&
+                requireContext().checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+                    android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                permission.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
-            persistAndRefresh()
             dialog.dismiss()
         }
 
@@ -218,10 +279,9 @@ class PillsFragment : Fragment() {
     }
 
     private fun setMedicineTaken(medicine: Medicine, taken: Boolean) {
-        medicines = medicines.map {
-            if (it.id == medicine.id) it.copy(takenToday = taken) else it
-        }
-        persistAndRefresh()
+        model.setTaken(medicine.id, taken)
+        renderMedicines()
+        updateProgress()
     }
 
     private fun confirmDeleteMedicine(medicine: Medicine) {
@@ -230,28 +290,30 @@ class PillsFragment : Fragment() {
             .setMessage(getString(R.string.medicine_delete_message, medicine.name))
             .setNegativeButton(R.string.medicine_cancel, null)
             .setPositiveButton(R.string.medicine_delete_confirm) { _, _ ->
-                medicines = medicines.filterNot { it.id == medicine.id }
-                persistAndRefresh()
+                model.update(medicine, remove = true)
+                renderMedicines()
+                updateProgress()
             }
             .show()
     }
 
-    private fun persistAndRefresh() {
-        medicineStore.saveAll(medicines)
-        renderMedicines()
-        updateProgress()
-    }
-
     private fun renderMedicines() {
-        val visible = medicines.matchingName(query).byIntakeTime()
+        val visible = medicines.matchingName(model.query).byIntakeTime()
         medicineAdapter.submitList(visible)
-        view?.findViewById<TextView>(R.id.noMatches)?.visibility =
-            if (query.isNotBlank() && visible.isEmpty()) View.VISIBLE else View.GONE
+        view?.findViewById<TextView>(R.id.noMatches)?.apply {
+            setText(if (model.query.isBlank()) R.string.medicine_empty else R.string.medicine_no_matches)
+            visibility = if (visible.isEmpty()) View.VISIBLE else View.GONE
+        }
+        val blocked = medicines.any { it.reminder && it.remainingDays > 0 } &&
+            !MedicineReminders(requireContext()).available()
+        view?.findViewById<View>(R.id.reminderSettings)?.visibility =
+            if (blocked) View.VISIBLE else View.GONE
     }
 
     private fun updateProgress() {
-        val takenCount = medicines.count { it.takenToday }
-        val totalCount = medicines.size
+        val active = medicines.filter { it.remainingDays > 0 }
+        val takenCount = active.count { it.takenToday }
+        val totalCount = active.size
         val percentComplete = if (totalCount == 0) 0 else takenCount * 100 / totalCount
         counter.text = getString(R.string.medicines_counter, takenCount, totalCount)
         progressBar.progress = percentComplete

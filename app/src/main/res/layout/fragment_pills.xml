@@ -29,7 +29,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="Мои лекарства"
-                android:textSize="30sp"
+                android:textSize="24sp"
                 android:textStyle="bold"
                 android:textColor="#8D1F3D" />
 
@@ -75,6 +75,15 @@
 
     </LinearLayout>
 
+    <Button
+        android:id="@+id/reminderSettings"
+        style="@style/Widget.MaterialComponents.Button.TextButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/reminder_blocked"
+        android:textAllCaps="false"
+        android:visibility="gone" />
+
     <EditText
         android:id="@+id/medicineSearch"
         android:layout_width="match_parent"
@@ -82,6 +91,8 @@
         android:layout_marginHorizontal="16dp"
         android:minHeight="48dp"
         android:hint="@string/medicine_search"
+        android:textColor="#24191D"
+        android:textColorHint="#67575C"
         android:inputType="textNoSuggestions"
         android:importantForAutofill="no"
         android:saveEnabled="false"
@@ -92,6 +103,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center"
+        android:padding="16dp"
+        android:textColor="#67575C"
         android:text="@string/medicine_no_matches"
         android:visibility="gone" />
 

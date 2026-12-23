@@ -24,9 +24,11 @@ data class Medicine(
 
 class MedicineStore(context: Context) {
     private val preferences = context.securePreferences("local_medicines")
+    private val reminders by lazy { MedicineReminders(context.applicationContext) }
     private val storageKey = "medicines"
 
     fun clearAll() {
+        getAll().filter { it.reminder }.forEach { reminders.cancel(it.id) }
         check(preferences.edit().remove(storageKey).commit()) {
             "Unable to clear saved medicines."
         }

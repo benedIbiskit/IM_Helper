@@ -219,6 +219,23 @@
                 android:longClickable="false" />
         </com.google.android.material.textfield.TextInputLayout>
 
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/dailyReminder"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:minHeight="48dp"
+            android:textColor="#24191D"
+            android:text="@string/reminder_label" />
+
+        <TextView
+            android:id="@+id/reminderHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/reminder_hint"
+            android:textColor="#65565B"
+            android:textSize="14sp" />
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSaveMedicine"
             android:layout_width="match_parent"

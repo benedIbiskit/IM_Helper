@@ -390,4 +390,13 @@
     </string-array>
     <string name="medicine_search">Поиск по названию</string>
     <string name="medicine_no_matches">Ничего не найдено</string>
+    <string name="reminder_channel">Ежедневные напоминания</string>
+    <string name="reminder_label">Напоминать каждый день</string>
+    <string name="reminder_message">Проверьте расписание в приложении</string>
+    <string name="reminder_hint">Одно уведомление в выбранное время до конца курса. Сегодня входит в остаток дней. Android может задержать доставку.</string>
+    <string name="reminder_daily_only">Доступно только для режима «Ежедневно».</string>
+    <string name="reminder_blocked">Уведомления отключены. Разрешите их в настройках приложения.</string>
+    <string name="reminder_enabled">%1$s · напоминание включено</string>
+    <string name="reminder_expired">Курс завершён</string>
+    <string name="medicine_empty">Пока нет лекарств. Нажмите «+ Добавить», чтобы создать запись.</string>
 </resources>

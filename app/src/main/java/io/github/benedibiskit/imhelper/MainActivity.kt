@@ -1,5 +1,6 @@
 package io.github.benedibiskit.imhelper
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import androidx.activity.enableEdgeToEdge
@@ -94,11 +95,23 @@ class MainActivity : AppCompatActivity() {
         }
 
         if (savedInstanceState == null) {
-            if (account.isRegistered()) {
+            if (!locked && intent.action == MedicineReminders.OPEN_MEDICINES) {
+                bottomNavigation.selectedItemId = R.id.nav_medications
+            } else if (account.isRegistered()) {
                 bottomNavigation.selectedItemId = R.id.nav_profile
             } else {
                 openFragment(HomeFragment())
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.action == MedicineReminders.OPEN_MEDICINES) {
+            val account = LocalAuthStore(this)
+            if (account.isRegistered() && !account.isAuthenticated()) return
+            findViewById<BottomNavigationView>(R.id.bottomNavigation).selectedItemId = R.id.nav_medications
         }
     }
 
