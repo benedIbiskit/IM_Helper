@@ -26,7 +26,9 @@ class ReminderTest {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         ActivityScenario.launch<MainActivity>(intent).use {
             onView(withId(R.id.btnAdd)).perform(click())
-            onView(withId(R.id.dailyReminder)).perform(scrollTo())
+            // Bring the entire control into view, away from the lower dialog edge.
+            onView(withId(R.id.btnSaveMedicine)).perform(scrollTo())
+            onView(withId(R.id.dailyReminder)).check(matches(isCompletelyDisplayed()))
                 .check(matches(isNotChecked())).perform(click()).check(matches(isChecked()))
         }
     }

@@ -112,6 +112,8 @@ class PillsFragment : Fragment() {
 
     private fun showMedicineDialog(medicine: Medicine?) {
         val content = layoutInflater.inflate(R.layout.dialog_medicine, null, false)
+        content.isFocusableInTouchMode = true
+        content.requestFocus()
         val dialog = MaterialAlertDialogBuilder(requireContext())
             .setView(content)
             .create()
