@@ -4,6 +4,7 @@ import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
+import java.time.LocalDate
 
 data class Medicine(
     val id: String = UUID.randomUUID().toString(),
@@ -16,7 +17,9 @@ data class Medicine(
     val dosage: String,
     val frequency: String,
     val time: String,
-    val takenToday: Boolean = false
+    val takenToday: Boolean = false,
+    val reminder: Boolean = false,
+    val recordedOn: LocalDate = LocalDate.now()
 )
 
 class MedicineStore(context: Context) {
@@ -32,8 +35,12 @@ class MedicineStore(context: Context) {
     fun getAll(): List<Medicine> {
         val saved = preferences.getString(storageKey, null) ?: return emptyList()
         val array = JSONArray(saved)
-        return List(array.length()) { index ->
+        val today = LocalDate.now()
+        var migrated = false
+        val medicines = List(array.length()) { index ->
             val item = array.getJSONObject(index)
+            val date = item.optString("recordedOn").takeIf { it.isNotBlank() }?.let(LocalDate::parse)
+            if (date == null) migrated = true
             Medicine(
                 id = item.getString("id"),
                 name = item.getString("name"),
@@ -45,9 +52,14 @@ class MedicineStore(context: Context) {
                 dosage = item.getString("dosage"),
                 frequency = item.getString("frequency"),
                 time = item.getString("time"),
-                takenToday = item.optBoolean("takenToday")
-            )
+                takenToday = date != null && item.optBoolean("takenToday"),
+                reminder = item.optBoolean("reminder"),
+                recordedOn = date ?: today
+            ).onDay(today)
         }
+        // Undated legacy flags cannot establish that a dose was taken today.
+        if (migrated) saveAll(medicines)
+        return medicines
     }
 
     fun saveAll(medicines: List<Medicine>) {
@@ -66,6 +78,8 @@ class MedicineStore(context: Context) {
                     .put("frequency", medicine.frequency)
                     .put("time", medicine.time)
                     .put("takenToday", medicine.takenToday)
+                    .put("recordedOn", medicine.recordedOn.toString())
+                    .put("reminder", medicine.reminder)
             )
         }
         preferences.edit().putString(storageKey, array.toString()).apply()
