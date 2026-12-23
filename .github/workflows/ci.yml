@@ -15,7 +15,7 @@ jobs:
           distribution: temurin
           java-version: '25'
 
-      - run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37" "build-tools;37.0.0"'
+      - run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0"'
       - run: bash gradlew createDebugUnitTestCoverageReport lintDebug assembleDebug assembleDebugAndroidTest
       - uses: actions/upload-artifact@v6
         if: always()
