@@ -30,7 +30,7 @@ IM_Helper помогает вести дневник показателей, о�
    cd IM_Helper
    ```
 
-2. Пока изменения проходят ревью, для этой версии выполните `git switch codex/home-measurements`. Откройте корень проекта в Android Studio и дождитесь синхронизации Gradle. Для сборки из терминала задайте `JAVA_HOME` и `ANDROID_HOME` либо укажите путь к SDK через `sdk.dir` в `local.properties`.
+2. Если вы проверяете открытый PR, переключитесь на его исходную ветку командой `git switch <имя-ветки>`. Откройте корень проекта в Android Studio и дождитесь синхронизации Gradle. Для сборки из терминала задайте `JAVA_HOME` и `ANDROID_HOME` либо укажите путь к SDK через `sdk.dir` в `local.properties`.
 3. Запустите эмулятор или подключите устройство с USB-отладкой. В PowerShell выполните команды ниже.
 
    ```powershell
@@ -67,7 +67,7 @@ IM_Helper помогает вести дневник показателей, о�
 
 ## Как внести изменение
 
-1. **Автор** выбирает [issue](https://github.com/benedIbiskit/IM_Helper/issues), переводит карточку в In Progress и создаёт ветку `codex/<тема>`. Каждый коммит описывает одно изменение по [Conventional Commits](https://www.conventionalcommits.org/ru/v1.0.0/). Пример — `feat(pills): filter medicines by name`.
+1. **Автор** выбирает [issue](https://github.com/benedIbiskit/IM_Helper/issues), переводит карточку в In Progress и создаёт ветку по типу задачи, например `feature/medicine-search`, `fix/bluetooth-permissions` или `refactor/home-measurements`. Каждый коммит описывает одно изменение по [Conventional Commits](https://www.conventionalcommits.org/ru/v1.0.0/). Пример — `feat(pills): filter medicines by name`.
 2. **Автор** добавляет тесты, обновляет [CHANGELOG](CHANGELOG.md) для пользовательских изменений и открывает PR по [шаблону](.github/pull_request_template.md). В описании указывает `Closes #<номер>` и способ проверки.
 3. **Ревьюер** проверяет сценарий, результаты `verify` и отсутствие персональных данных в логах и скриншотах. Изменения попадают в защищённую `main` через PR.
 4. **Ответственный за выпуск** обновляет `versionCode` и `versionName` через PR. После слияния он ставит тег `v` с точным значением `versionName`, например `v1.0` для версии `1.0`.
