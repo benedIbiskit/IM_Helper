@@ -17,4 +17,15 @@ class MedicineListTest {
         items.matchingName("Тест")
         assertEquals(listOf(first, second), items.matchingName(" "))
     }
+
+    @Test fun orderPreservesTakenFlagsAndStorageOrder() {
+        assertEquals(listOf(second, first), items.byIntakeTime())
+        assertEquals(listOf(first, second), items)
+    }
+
+    @Test fun equalTimesAreStableAndUnknownTimesComeLast() {
+        val same = second.copy(time = first.time)
+        val unknown = first.copy(id = "c", time = "")
+        assertEquals(listOf(first, same, unknown), listOf(unknown, first, same).byIntakeTime())
+    }
 }

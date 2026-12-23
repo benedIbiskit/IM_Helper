@@ -243,7 +243,7 @@ class PillsFragment : Fragment() {
     }
 
     private fun renderMedicines() {
-        val visible = medicines.matchingName(query)
+        val visible = medicines.matchingName(query).byIntakeTime()
         medicineAdapter.submitList(visible)
         view?.findViewById<TextView>(R.id.noMatches)?.visibility =
             if (query.isNotBlank() && visible.isEmpty()) View.VISIBLE else View.GONE
