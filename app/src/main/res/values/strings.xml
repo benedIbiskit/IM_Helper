@@ -399,4 +399,7 @@
     <string name="reminder_enabled">%1$s · напоминание включено</string>
     <string name="reminder_expired">Курс завершён</string>
     <string name="medicine_empty">Пока нет лекарств. Нажмите «+ Добавить», чтобы создать запись.</string>
+    <string name="register_confirm_title">Создать медицинскую карту?</string>
+    <string name="register_guest_data_warning">Гостевые записи на этом устройстве будут удалены, включая измерения, лекарства, напоминания, визиты, шаги и данные о воде. Восстановить их не получится.</string>
+    <string name="register_confirm_action">Очистить и создать</string>
 </resources>
