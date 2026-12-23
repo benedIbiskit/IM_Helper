@@ -7,6 +7,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import androidx.core.widget.doAfterTextChanged
 import android.widget.ArrayAdapter
 import android.widget.ImageButton
 import android.widget.ProgressBar
@@ -29,6 +30,7 @@ class PillsFragment : Fragment() {
     private lateinit var counter: TextView
     private lateinit var progressBar: ProgressBar
     private lateinit var percent: TextView
+    private var query = ""
     private var medicines = emptyList<Medicine>()
 
     override fun onCreateView(
@@ -53,8 +55,14 @@ class PillsFragment : Fragment() {
             layoutManager = LinearLayoutManager(requireContext())
             adapter = medicineAdapter
         }
+        val search = view.findViewById<android.widget.EditText>(R.id.medicineSearch)
+        search.setText(query)
+        search.doAfterTextChanged {
+            query = it?.toString().orEmpty()
+            renderMedicines()
+        }
         medicines = medicineStore.getAll()
-        medicineAdapter.submitList(medicines)
+        renderMedicines()
         updateProgress()
 
         view.findViewById<MaterialButton>(R.id.btnAdd).setOnClickListener {
@@ -230,8 +238,15 @@ class PillsFragment : Fragment() {
 
     private fun persistAndRefresh() {
         medicineStore.saveAll(medicines)
-        medicineAdapter.submitList(medicines)
+        renderMedicines()
         updateProgress()
+    }
+
+    private fun renderMedicines() {
+        val visible = medicines.matchingName(query)
+        medicineAdapter.submitList(visible)
+        view?.findViewById<TextView>(R.id.noMatches)?.visibility =
+            if (query.isNotBlank() && visible.isEmpty()) View.VISIBLE else View.GONE
     }
 
     private fun updateProgress() {

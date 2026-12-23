@@ -388,4 +388,6 @@
         <item>IV (AB) Rh−</item>
         <item>Не знаю</item>
     </string-array>
+    <string name="medicine_search">Поиск по названию</string>
+    <string name="medicine_no_matches">Ничего не найдено</string>
 </resources>
