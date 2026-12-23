@@ -1,5 +1,6 @@
 package io.github.benedibiskit.imhelper
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import androidx.activity.enableEdgeToEdge
@@ -47,8 +48,16 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
+        val account = LocalAuthStore(this)
+        val locked = account.isRegistered() && !account.isAuthenticated()
+        bottomNavigation.visibility = if (locked) View.GONE else View.VISIBLE
+        if (locked) header.visibility = View.GONE
+
         // Подключаем обработчик нижней навигации
         bottomNavigation.setOnItemSelectedListener { item ->
+            if (item.itemId != R.id.nav_profile && account.isRegistered() && !account.isAuthenticated()) {
+                return@setOnItemSelectedListener false
+            }
             when (item.itemId) {
                 R.id.nav_health -> {
                     header.visibility = View.VISIBLE
@@ -86,7 +95,9 @@ class MainActivity : AppCompatActivity() {
         }
 
         if (savedInstanceState == null) {
-            if (LocalAuthStore(this).isAuthenticated()) {
+            if (!locked && intent.action == MedicineReminders.OPEN_MEDICINES) {
+                bottomNavigation.selectedItemId = R.id.nav_medications
+            } else if (account.isRegistered()) {
                 bottomNavigation.selectedItemId = R.id.nav_profile
             } else {
                 openFragment(HomeFragment())
@@ -94,7 +105,18 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.action == MedicineReminders.OPEN_MEDICINES) {
+            val account = LocalAuthStore(this)
+            if (account.isRegistered() && !account.isAuthenticated()) return
+            findViewById<BottomNavigationView>(R.id.bottomNavigation).selectedItemId = R.id.nav_medications
+        }
+    }
+
     fun showAuthenticatedProfile() {
+        findViewById<View>(R.id.bottomNavigation).visibility = View.VISIBLE
         findViewById<View>(R.id.header).visibility = View.VISIBLE
         supportFragmentManager.popBackStackImmediate(
             null,
@@ -109,6 +131,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun showLoginScreen() {
+        findViewById<View>(R.id.bottomNavigation).visibility = View.GONE
         findViewById<View>(R.id.header).visibility = View.GONE
         supportFragmentManager.popBackStackImmediate(
             null,

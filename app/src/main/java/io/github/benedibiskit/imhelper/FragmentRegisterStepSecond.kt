@@ -8,6 +8,7 @@ import android.widget.ArrayAdapter
 import android.widget.ImageButton
 import androidx.fragment.app.Fragment
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.MaterialAutoCompleteTextView
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
@@ -75,12 +76,20 @@ class FragmentRegisterStepSecond : Fragment() {
             }
             if (!isValid) return@setOnClickListener
 
-            LocalAuthStore(requireContext()).completeRegistration(
-                birthYear = year ?: return@setOnClickListener,
-                gender = genderValue,
-                bloodType = bloodTypeValue
-            )
-            (activity as? MainActivity)?.showAuthenticatedProfile()
+            val validYear = year ?: return@setOnClickListener
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.register_confirm_title)
+                .setMessage(R.string.register_guest_data_warning)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.register_confirm_action) { _, _ ->
+                    LocalAuthStore(requireContext()).completeRegistration(
+                        birthYear = validYear,
+                        gender = genderValue,
+                        bloodType = bloodTypeValue
+                    )
+                    (activity as? MainActivity)?.showAuthenticatedProfile()
+                }
+                .show()
         }
     }
 }
