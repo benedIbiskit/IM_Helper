@@ -47,8 +47,16 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
+        val account = LocalAuthStore(this)
+        val locked = account.isRegistered() && !account.isAuthenticated()
+        bottomNavigation.visibility = if (locked) View.GONE else View.VISIBLE
+        if (locked) header.visibility = View.GONE
+
         // Подключаем обработчик нижней навигации
         bottomNavigation.setOnItemSelectedListener { item ->
+            if (item.itemId != R.id.nav_profile && account.isRegistered() && !account.isAuthenticated()) {
+                return@setOnItemSelectedListener false
+            }
             when (item.itemId) {
                 R.id.nav_health -> {
                     header.visibility = View.VISIBLE
@@ -86,7 +94,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         if (savedInstanceState == null) {
-            if (LocalAuthStore(this).isAuthenticated()) {
+            if (account.isRegistered()) {
                 bottomNavigation.selectedItemId = R.id.nav_profile
             } else {
                 openFragment(HomeFragment())
@@ -95,6 +103,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun showAuthenticatedProfile() {
+        findViewById<View>(R.id.bottomNavigation).visibility = View.VISIBLE
         findViewById<View>(R.id.header).visibility = View.VISIBLE
         supportFragmentManager.popBackStackImmediate(
             null,
@@ -109,6 +118,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun showLoginScreen() {
+        findViewById<View>(R.id.bottomNavigation).visibility = View.GONE
         findViewById<View>(R.id.header).visibility = View.GONE
         supportFragmentManager.popBackStackImmediate(
             null,
