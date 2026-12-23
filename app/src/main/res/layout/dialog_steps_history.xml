@@ -37,7 +37,7 @@
             android:textColor="#8A7E83"
             android:textSize="14sp" />
 
-        <com.example.im_helper.StepHistoryChartView
+        <io.github.benedibiskit.imhelper.StepHistoryChartView
             android:id="@+id/stepsHistoryChart"
             android:layout_width="match_parent"
             android:layout_height="210dp"
