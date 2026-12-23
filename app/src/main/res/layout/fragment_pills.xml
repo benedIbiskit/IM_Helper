@@ -75,6 +75,26 @@
 
     </LinearLayout>
 
+    <EditText
+        android:id="@+id/medicineSearch"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:minHeight="48dp"
+        android:hint="@string/medicine_search"
+        android:inputType="textNoSuggestions"
+        android:importantForAutofill="no"
+        android:saveEnabled="false"
+        android:singleLine="true" />
+
+    <TextView
+        android:id="@+id/noMatches"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:text="@string/medicine_no_matches"
+        android:visibility="gone" />
+
     <!-- ===== Список лекарств ===== -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvMedicines"
