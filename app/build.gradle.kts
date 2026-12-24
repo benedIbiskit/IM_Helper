@@ -19,7 +19,10 @@ android {
     }
 
     buildTypes {
-        debug { enableUnitTestCoverage = true }
+        debug {
+            enableUnitTestCoverage = true
+            enableAndroidTestCoverage = true
+        }
         release {
             optimization {
                 enable = false
