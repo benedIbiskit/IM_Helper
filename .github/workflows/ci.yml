@@ -8,8 +8,10 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
+      - run: python3 -m unittest discover -s scripts -p 'test_check_android_results.py'
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -17,9 +19,52 @@ jobs:
 
       - run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0"'
       - run: bash gradlew createDebugUnitTestCoverageReport lintDebug assembleDebug assembleDebugAndroidTest
+      - name: Prepare clean Android 16 emulator
+        timeout-minutes: 10
+        run: |
+          sudo chown "$USER" /dev/kvm
+          image="system-images;android-36;google_apis;x86_64"
+          tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          "$tools/sdkmanager" "emulator" "platform-tools" "$image"
+          "$tools/avdmanager" create avd --name ci36 --package "$image" --device pixel_6 <<< no
+
+      - name: Run connected tests and measure Android coverage
+        timeout-minutes: 12
+        shell: bash
+        run: |
+          export ANDROID_SERIAL=emulator-5554
+          mkdir -p app/build/reports
+          log=app/build/reports/emulator.log
+          adb start-server
+          "$ANDROID_HOME/emulator/emulator" -avd ci36 -port 5554 -no-window -no-audio \
+            -no-snapshot -no-boot-anim -gpu swiftshader_indirect -accel on -memory 2048 >"$log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for attempt in {1..120}; do
+            if ! kill -0 "$pid" || (( attempt == 120 )); then
+              tail -80 "$log"
+              exit 1
+            fi
+            if [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; then
+              break
+            fi
+            sleep 2
+          done
+          adb shell input keyevent 82
+          for setting in window_animation_scale transition_animation_scale animator_duration_scale; do
+            adb shell settings put global "$setting" 0
+          done
+          bash gradlew createDebugAndroidTestCoverageReport
+          python3 scripts/check_android_results.py | tee app/build/reports/android-results.txt
+          python3 scripts/line_coverage.py | tee app/build/reports/line-coverage.txt
+          cat app/build/reports/{android-results,line-coverage}.txt >> "$GITHUB_STEP_SUMMARY"
+
       - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: reports
-          path: app/build/reports
+          path: |
+            app/build/reports
+            app/build/outputs/androidTest-results/connected/debug/TEST-*.xml
+            app/build/test-results/testDebugUnitTest/TEST-*.xml
           retention-days: 14
