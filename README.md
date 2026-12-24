@@ -60,7 +60,11 @@ IM_Helper помогает вести дневник показателей, о�
 | `.\gradlew.bat testDebugUnitTest` | JVM-тесты ввода показателей, истории измерений, поиска и сортировки |
 | `.\gradlew.bat createDebugUnitTestCoverageReport` | Отчёт JaCoCo в `app/build/reports/coverage/test/debug/index.html` |
 | `.\gradlew.bat lintDebug` | Отчёт Android Lint в `app/build/reports/lint-results-debug.html` |
-| `.\gradlew.bat connectedDebugAndroidTest` | Проверка шифрования, экрана лекарств и уведомлений на тестовом Android |
+| `.\gradlew.bat connectedDebugAndroidTest` | Проверка профиля, истории, лекарств и уведомлений на чистом эмуляторе |
+| `.\gradlew.bat createDebugUnitTestCoverageReport createDebugAndroidTestCoverageReport` | Два отчёта JaCoCo для одной ревизии |
+| `python scripts/line_coverage.py` | Сводное покрытие строк без двойного подсчёта |
+
+Для полного прогона подключите только чистый тестовый эмулятор. Gradle устанавливает и удаляет отладочный пакет. В LocalRecordsTest проверка регистрации очищает гостевые записи. Если устройство физическое или хранилища заполнены, набор пропускается. Проверьте число пропусков в отчёте. [Результаты и методика подсчёта](docs/metrics.md#покрытие-на-jvm-и-android).
 
 [Android CI](.github/workflows/ci.yml) выполняет проверку `verify` для PR и изменений в `main`. Она запускает JVM-тесты, строит отчёт покрытия, выполняет lint и собирает приложение и тестовый APK. Инструментальные тесты запускаются отдельно на устройстве. Отчёты CI хранятся 14 дней в артефакте `reports`.
 
