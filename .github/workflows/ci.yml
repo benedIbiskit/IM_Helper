@@ -28,7 +28,16 @@ jobs:
           "$tools/sdkmanager" "emulator" "platform-tools" "$image"
           test -x "$ANDROID_HOME/platform-tools/adb"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-          "$tools/avdmanager" create avd --name ci36 --package "$image" --device pixel_6 <<< no
+          # Keep the SDK tools and emulator on the same AVD directory across steps.
+          export ANDROID_USER_HOME="$HOME/.android"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo "ANDROID_USER_HOME=$ANDROID_USER_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+          "$tools/avdmanager" create avd --name ci36 --package "$image" --device pixel_6 \
+            --path "$ANDROID_AVD_HOME/ci36.avd" <<< no
+          "$ANDROID_HOME/emulator/emulator" -list-avds | tee "$RUNNER_TEMP/avds.txt"
+          grep -Fx ci36 "$RUNNER_TEMP/avds.txt"
 
       - name: Run connected tests and measure Android coverage
         timeout-minutes: 12
