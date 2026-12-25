@@ -2,7 +2,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from check_android_results import check_results
+from check_android_results import check_results, check_suites
 
 
 class AndroidReportTest(unittest.TestCase):
@@ -26,6 +26,27 @@ class AndroidReportTest(unittest.TestCase):
             '<testsuite><testcase/></testsuite></testsuites>'
         )
         self.assertEqual(2, check_results(self.directory))
+
+    def test_requires_both_suites_and_counts_each_jvm_report(self):
+        def report(count):
+            return f'<testsuite tests="{count}">' + '<testcase/>' * count + '</testsuite>'
+
+        jvm = self.directory / "jvm"
+        jvm.mkdir()
+        self.file.write_text(report(14))
+        (jvm / "TEST-first.xml").write_text(report(46))
+        with self.assertRaises(ValueError):
+            check_suites(jvm, self.directory)
+        second = jvm / "TEST-second.xml"
+        second.write_text(report(1))
+        self.assertEqual((47, 14), check_suites(jvm, self.directory))
+        self.file.write_text(report(13))
+        with self.assertRaises(ValueError):
+            check_suites(jvm, self.directory)
+        self.file.write_text(report(14))
+        second.write_text('<testsuite tests="1"><testcase><skipped/></testcase></testsuite>')
+        with self.assertRaises(ValueError):
+            check_suites(jvm, self.directory)
 
     def test_rejects_empty_partial_and_unsuccessful_runs(self):
         for xml in (
