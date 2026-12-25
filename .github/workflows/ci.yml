@@ -26,6 +26,8 @@ jobs:
           image="system-images;android-36;google_apis;x86_64"
           tools="$ANDROID_HOME/cmdline-tools/latest/bin"
           "$tools/sdkmanager" "emulator" "platform-tools" "$image"
+          test -x "$ANDROID_HOME/platform-tools/adb"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           "$tools/avdmanager" create avd --name ci36 --package "$image" --device pixel_6 <<< no
 
       - name: Run connected tests and measure Android coverage
@@ -35,6 +37,7 @@ jobs:
           export ANDROID_SERIAL=emulator-5554
           mkdir -p app/build/reports
           log=app/build/reports/emulator.log
+          adb version
           adb start-server
           "$ANDROID_HOME/emulator/emulator" -avd ci36 -port 5554 -no-window -no-audio \
             -no-snapshot -no-boot-anim -gpu swiftshader_indirect -accel on -memory 2048 >"$log" 2>&1 &
